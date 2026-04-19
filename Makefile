@@ -65,7 +65,7 @@ clean-all: clean
 ###############################################################################
 # Development Tasks
 
-PACKAGES := app scripts
+PACKAGES := app meme_agents scripts
 
 .PHONY: format
 format: install

@@ -1,7 +1,19 @@
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 ROOT = Path(__file__).parent.parent.resolve()
+load_dotenv(ROOT / ".env")
+
+# AI Studio (Gemini + local project outputs)
+PROJECTS_DIRECTORY = ROOT / "projects"
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+# Defaults track models available to new API keys (see ai.google.dev/models).
+GEMINI_TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-2.5-flash")
+GEMINI_IMAGE_MODEL = os.getenv(
+    "GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image"
+)
 
 PLACEHOLDER = "string"  # Swagger UI placeholder value
 
@@ -18,7 +30,9 @@ elif "HEROKU_APP_NAME" in os.environ:  # review apps
     RELEASE_STAGE = "review"
     SCHEME = "https"
 else:  # localhost
-    SERVER_NAME = "localhost:5000"
+    # Default 5100: macOS AirPlay Receiver often binds 5000 (AirTunes returns 403).
+    _local_port = int(os.environ.get("PORT", "5100"))
+    SERVER_NAME = f"localhost:{_local_port}"
     RELEASE_STAGE = "local"
     SCHEME = "http"
 

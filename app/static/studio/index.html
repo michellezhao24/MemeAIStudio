@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meme AI Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/studio/static/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="rail">
+        <div class="brand">
+          <span class="logo">◆</span>
+          <div>
+            <strong>Meme AI Studio</strong>
+            <span class="tag">memegen + Gemini</span>
+          </div>
+        </div>
+        <p class="rail-copy">
+          One session, one project folder. Three agents — cartoon pack, anchor memes, vertical video.
+        </p>
+        <div class="rail-actions">
+          <button type="button" class="btn primary" id="btnNewSession">New project</button>
+          <span id="sessionLabel" class="session-id"></span>
+        </div>
+        <a class="doc-link" href="/public/prompt_chat.txt" target="_blank" rel="noopener">Agent & tool spec →</a>
+        <section class="rail-card">
+          <h3>Shared profile</h3>
+          <label>Audience / group <input id="audience" type="text" placeholder="Friends, team, fandom…" /></label>
+          <label>Vibe <input id="vibe" type="text" /></label>
+          <label>Humor style <input id="humor" type="text" /></label>
+          <button type="button" class="btn" id="btnSaveProfile">Save profile (buildUserProfile)</button>
+        </section>
+        <section class="rail-card">
+          <h3>Trends (manual)</h3>
+          <label class="chk"><input type="checkbox" id="useTrends" /> Web search (extractTrendContext)</label>
+          <button type="button" class="btn" id="btnTrends">Refresh trend_context.json</button>
+        </section>
+        <section class="rail-card">
+          <h3>Copywriting translation</h3>
+          <p class="rail-hint">translateCopywriting — keeps meme energy across languages.</p>
+          <label>Source text <textarea id="txSource" rows="2" placeholder="Caption or line to translate"></textarea></label>
+          <label>Target language <input id="txLang" type="text" placeholder="e.g. Simplified Chinese, Japanese, Spanish" /></label>
+          <label>Platform <input id="txPlat" type="text" placeholder="Uses Tab 1 field if empty" /></label>
+          <label>Vibe <input id="txVibe" type="text" placeholder="Uses shared vibe if empty" /></label>
+          <button type="button" class="btn" id="btnTranslate">Translate</button>
+          <label>Result <textarea id="txOut" rows="2" readonly placeholder="Translation appears here"></textarea></label>
+        </section>
+      </aside>
+
+      <main class="main">
+        <header class="main-head">
+          <h1>Creative studio</h1>
+          <div id="statusBar" class="status-bar" role="status"></div>
+        </header>
+
+        <nav class="tabs" role="tablist" aria-label="Studio pipelines">
+          <button type="button" class="tab active" data-tab="1" role="tab" aria-selected="true">Idea → Meme</button>
+          <button type="button" class="tab" data-tab="2" role="tab">Photo → Meme</button>
+          <button type="button" class="tab" data-tab="3" role="tab">Meme → Video</button>
+        </nav>
+
+        <!-- Tab 1 -->
+        <section class="panel active" id="panel1" role="tabpanel">
+          <div class="panel-head">
+            <h2>Idea → Meme</h2>
+            <span class="pill">generateCartoonPack</span>
+          </div>
+          <p class="lead">
+            Cartoon / illustrated pack from your idea. The Gemini agent asks about meme type, <strong>where it will be used</strong>, tone, audience, and trends before you generate.
+          </p>
+          <div class="platform-row">
+            <label>Platform / use <input id="platform1" type="text" placeholder="TikTok, Instagram, group chat…" /></label>
+            <button type="button" class="btn sm" id="confirm1">Confirm → planSocialContext</button>
+          </div>
+          <label class="chk trend"><input type="checkbox" id="trendAware1" /> Trend-aware: run <strong>extractTrendContext</strong> (web search) immediately before generate</label>
+          <div class="chat" id="chat1"></div>
+          <div class="composer">
+            <textarea id="msg1" rows="3" placeholder="Message the Tab 1 agent…"></textarea>
+            <button type="button" class="btn primary" id="send1">Send</button>
+          </div>
+          <div class="genblock">
+            <label>Idea / brief <textarea id="idea1" rows="2" placeholder="What should the pack be about?"></textarea></label>
+            <button type="button" class="btn primary" id="gen1">Generate cartoon pack</button>
+          </div>
+          <div class="gallery" id="gallery1"></div>
+        </section>
+
+        <!-- Tab 2 -->
+        <section class="panel" id="panel2" role="tabpanel" hidden>
+          <div class="panel-head">
+            <h2>Photo → Meme</h2>
+            <span class="pill">generateAnchorPack</span>
+          </div>
+          <p class="lead">
+            Your upload stays the visual anchor. Memegen adds captions; optional stylize keeps the same subject.
+          </p>
+          <div class="platform-row">
+            <label>Platform / use <input id="platform2" type="text" placeholder="WeChat, Discord…" /></label>
+            <button type="button" class="btn sm" id="confirm2">Confirm → planSocialContext</button>
+          </div>
+          <label class="chk trend"><input type="checkbox" id="trendAware2" /> Trend-aware: run <strong>extractTrendContext</strong> before generate</label>
+          <div id="drop2" class="dropzone">
+            <p><strong>Drop an image</strong> or choose file</p>
+            <input type="file" id="file2" accept="image/*" />
+          </div>
+          <label class="chk"><input type="checkbox" id="stylize2" /> Stylize (still tied to your photo)</label>
+          <label>Caption / scenario guidance <textarea id="guide2" rows="2"></textarea></label>
+          <div class="chat" id="chat2"></div>
+          <div class="composer">
+            <textarea id="msg2" rows="3"></textarea>
+            <button type="button" class="btn primary" id="send2">Send</button>
+          </div>
+          <div class="genblock">
+            <button type="button" class="btn primary" id="gen2">Generate anchor pack</button>
+          </div>
+          <div class="gallery" id="gallery2"></div>
+        </section>
+
+        <!-- Tab 3 -->
+        <section class="panel" id="panel3" role="tabpanel" hidden>
+          <div class="panel-head">
+            <h2>Meme → Video</h2>
+            <span class="pill">generateEmojiVideo</span>
+          </div>
+          <p class="lead">
+            Vertical ~10–15s, low motion. Use outputs from other tabs or upload images / GIFs.
+          </p>
+          <div class="platform-row">
+            <label>Platform / use <input id="platform3" type="text" placeholder="YouTube Shorts, TikTok…" /></label>
+            <button type="button" class="btn sm" id="confirm3">Confirm → planSocialContext</button>
+          </div>
+          <label class="chk trend"><input type="checkbox" id="trendAware3" /> Trend-aware: run <strong>extractTrendContext</strong> before generate</label>
+          <div class="row-tools">
+            <label>Duration (s) <input type="number" id="dur3" min="10" max="15" value="12" /></label>
+            <button type="button" class="btn sm" id="btnRefreshAssets">Load project images</button>
+          </div>
+          <div class="asset-pick">
+            <p class="muted">Selected paths (click chips to toggle, or edit list):</p>
+            <div id="assetChips" class="chips"></div>
+            <textarea id="assets3" rows="4" placeholder="Paths appear here — e.g. cartoon_outputs/meme_00.png"></textarea>
+            <div class="upload-row">
+              <input type="file" id="file3" accept="image/*,image/gif" multiple />
+              <button type="button" class="btn" id="upload3">Upload → video_assets/uploads/</button>
+            </div>
+          </div>
+          <div class="chat" id="chat3"></div>
+          <div class="composer">
+            <textarea id="msg3" rows="3"></textarea>
+            <button type="button" class="btn primary" id="send3">Send</button>
+          </div>
+          <div class="genblock">
+            <button type="button" class="btn primary" id="gen3">Generate video</button>
+          </div>
+          <div class="video-out" id="videoOut"></div>
+        </section>
+      </main>
+    </div>
+
+    <div id="lightbox" class="lightbox" hidden>
+      <button type="button" class="lb-close" id="lbClose" aria-label="Close">×</button>
+      <img id="lbImg" alt="" />
+    </div>
+
+    <script src="/studio/static/app.js"></script>
+  </body>
+</html>

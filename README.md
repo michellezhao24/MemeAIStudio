@@ -10,6 +10,64 @@ An API to programmatically generate memes based solely on requested URLs.
 
 [Buy me a coffee to help keep this service running!](https://www.buymeacoffee.com/jacebrowning)
 
+## Meme AI Studio (local creative web app)
+
+This fork adds **Meme AI Studio**: one connected web UI at **`http://localhost:5100/studio`** (default port **5100** so macOS **AirPlay Receiver**, which uses **5000**, does not answer with `403` / `Server: AirTunes`) with **three tabs**, each hosting its own **Gemini** conversational agent on top of **memegen** rendering for captions and layouts.
+
+- **Prompt & tool specification** (tab agents, required questions, named tools): [`public/prompt_chat.txt`](public/prompt_chat.txt) — when the server is running, the same file is available at **`http://localhost:5100/public/prompt_chat.txt`**.
+
+### Repository layout
+
+- **`meme_agents/`** — Gemini clients, named tools (`buildUserProfile`, `extractTrendContext`, `translateCopywriting`, …), project JSON helpers, memegen bridge, ffmpeg video helper.
+- **`run_meme_studio.py`** — run the full Sanic app from the repo root (loads `.env`).
+- **`requirements.txt`** — frozen pip dependencies (optional if you use Poetry).
+- **`projects/project_*`** — **created at runtime only**; large images and videos are **not** committed (see `.gitignore`).
+
+### Create a `.env` file
+
+1. Copy **`.env.example`** to **`.env`** in the repository root (or create `.env` manually).
+2. Set your Google Gemini API key, for example:
+
+```bash
+GEMINI_API_KEY=paste_your_key_here
+```
+
+The app also accepts **`GOOGLE_API_KEY`**. Optional variables: `GEMINI_TEXT_MODEL`, `GEMINI_IMAGE_MODEL`. Values load via **`python-dotenv`** from **`run_meme_studio.py`** and from **`app/settings.py`**. **Do not commit `.env`**.
+
+### Install dependencies
+
+**Poetry (recommended for this repo):**
+
+```bash
+poetry install
+```
+
+**Or pip:**
+
+```bash
+pip install -r requirements.txt
+```
+
+Use **Python 3.13** and the toolchain described in `CONTRIBUTING.md` (`make doctor`).
+
+### Run locally
+
+**Option A — Makefile (Poetry):**
+
+```bash
+make run
+```
+
+**Option B — entry script:**
+
+```bash
+python run_meme_studio.py
+```
+
+Open **`http://localhost:5100/studio`** for the studio, or **`http://localhost:5100/docs`** for the original memegen API documentation. Override with **`PORT`** in `.env` (e.g. `PORT=8000`) if needed.
+
+For **Tab 3 (video)**, install **ffmpeg** and ensure it is on your `PATH` (e.g. `brew install ffmpeg` on macOS).
+
 ---
 
 # Images

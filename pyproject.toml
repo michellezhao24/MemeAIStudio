@@ -6,7 +6,7 @@ description = "The free and open source API to generate memes."
 authors = ["Jace Browning <support@maketested.com>"]
 license = "MIT"
 
-packages = [{ include = "app" }]
+packages = [{ include = "app" }, { include = "meme_agents" }]
 
 [tool.poetry.dependencies]
 
@@ -38,6 +38,8 @@ webp = "~0.4"
 bugsnag = "^4.8"
 gunicorn = "^25.1"
 uvicorn = "~0.40.0"
+google-genai = "^1.73.1"
+python-dotenv = "^1.2.2"
 
 [tool.poetry.group.dev.dependencies]
 

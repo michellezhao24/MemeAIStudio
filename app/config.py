@@ -8,6 +8,7 @@ from sanic.exceptions import MethodNotSupported, NotFound
 from sanic.handlers import ErrorHandler
 
 from . import settings, utils, views
+from .views import studio
 
 IGNORED_EXCEPTIONS = (
     ClientPayloadError,
@@ -60,6 +61,13 @@ def init(app: Sanic):
     app.blueprint(views.images.blueprint)
     app.blueprint(views.templates.blueprint)
     app.blueprint(views.shortcuts.blueprint)
+    app.blueprint(studio.blueprint)
+    app.static(
+        "/studio/static",
+        settings.ROOT / "app" / "static" / "studio",
+        name="studio_static",
+    )
+    app.static("/public", settings.ROOT / "public", name="public_static")
 
     app.config.MOTD = False
     app.ext._display = lambda: None  # type: ignore

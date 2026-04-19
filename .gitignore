@@ -1,3 +1,10 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Meme AI Studio: per-run folders (JSON + images + video — never commit)
+/projects/project_*/
+
 # Files
 /images/
 /templates/_custom*

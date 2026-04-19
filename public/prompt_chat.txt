@@ -1,0 +1,120 @@
+================================================================================
+MEME AI STUDIO — PROMPT & TOOL SPECIFICATION (Gemini + memegen)
+================================================================================
+
+REPOSITORY LAYOUT (do not commit generated media)
+-------------------------------------------------
+Runtime outputs live only under projects/project_YYYYMMDD_HHMMSS/ (gitignored).
+
+your-repo/
+  README.md
+  requirements.txt
+  .env.example
+  run_meme_studio.py
+  public/prompt_chat.txt
+  meme_agents/          (Gemini + tools + project helpers)
+  projects/
+    project_YYYYMMDD_HHMMSS/
+      user_profile.json
+      context_plan.json
+      trend_context.json
+      cartoon_plan.json
+      anchor_plan.json
+      storyboard.json
+      video_plan.json
+      cartoon_outputs/
+      anchor_outputs/       (meme PNGs + upload/ for source photo + temp stylize)
+      video_assets/         (uploads/, ffmpeg segments, final MP4, final_video.mp4)
+
+OVERVIEW
+--------
+This product is ONE connected creative studio built on the open-source memegen
+engine for caption layout and image composition. The web app lives at /studio.
+
+The studio has THREE SWITCHABLE TABS. Each tab embeds its own Gemini-powered
+conversational agent (separate system instructions and workflow). All agents:
+  • use Google Gemini (text + optional image generation) via the Gemini API
+  • ask required clarifying questions before destructive “generate” steps
+  • adapt tone, pacing, caption density, and polish to the user’s PLATFORM and
+    SOCIAL USE CONTEXT (TikTok, Instagram, group chat, 小红书/RED, WeChat,
+    X/Twitter, Discord, WhatsApp, Telegram, YouTube Shorts, or any user-named place)
+  • when the user requests trend-aware / trendy output, they trigger
+    WEB-SEARCH-BASED meme trend extraction (tool: extractTrendContext) BEFORE
+    pack or video generation — trends are optional inspiration layered on top of
+    the user’s idea, profile, and context — never the sole input.
+
+TAB AGENTS (three distinct Gemini agents)
+-----------------------------------------
+1) Tab 1 — “Idea → Meme” agent
+   Workflow: idea / text → (optional) trend extraction → planning → cartoon-style
+   meme pack. From-scratch illustrated pipeline (no uploaded photograph as source).
+   Output: cartoon_plan.json, images under cartoon_outputs/, captions applied via
+   memegen custom template URLs.
+
+2) Tab 2 — “Photo → Personalized Meme” agent
+   Workflow: uploaded anchor image + optional text guidance → (optional) trend
+   extraction → planning → personalized meme pack. The uploaded photo remains the
+   primary visual anchor; outputs must stay visually tied to that image (no
+   invented replacement character). Output: anchor_plan.json, anchor_outputs/
+   (source uploads under anchor_outputs/upload/).
+
+3) Tab 3 — “Meme → Video” agent (generateEmojiVideo)
+   Workflow: memes from Tab 1 / Tab 2 and/or uploaded images or GIFs → (optional)
+   trend extraction → storyboard + video plan → short vertical MP4 (~10–15s),
+   low-motion (cuts, light zooms, timing). Output: storyboard.json, video_plan.json,
+   video_assets/, final video files in the project folder.
+
+NAMED TOOLS (use these exact identifiers in code, logs, and API responses)
+---------------------------------------------------------------------------
+• buildUserProfile
+    Merges user-facing profile fields into user_profile.json (personality, MBTI,
+    hobbies, communities, occupation, fandoms, vibe, audience / social group, …).
+
+• planSocialContext
+    Merges pipeline metadata into context_plan.json (selected tab, target platform,
+    audience, humor style, visual style, meme type, use case, adaptation strategy).
+
+• extractTrendContext
+    WEB-SEARCH-BASED step (Gemini + Google Search). Runs when the user wants
+    trend-aware / trendy content — MUST run immediately BEFORE generateCartoonPack,
+    generateAnchorPack, or generateEmojiVideo when that option is enabled.
+    Focus: trending meme topics, viral caption styles, common joke formats, popular
+    reaction formats, recurring visual tropes, platform-specific meme tone.
+    EXCLUDES unrelated broad news unless it directly drives meme formats on the
+    chosen platform. Summarizes into trend_context.json. If the user declines
+    trends, the app still writes trend_context.json with skipped: true.
+
+• generateCartoonPack
+    End-to-end Tab 1 generation: plan JSON → Gemini image(s) or fallback art →
+    memegen renders with top/bottom lines → files in cartoon_outputs/.
+
+• generateAnchorPack
+    End-to-end Tab 2 generation: optional stylize (same subject) → caption plan →
+    memegen on fixed background → anchor_outputs/.
+
+• generateEmojiVideo
+    End-to-end Tab 3 generation: storyboard + video_plan JSON → ffmpeg assembly
+    → vertical MP4 (also copied to final_video.mp4 at project root).
+
+• translateCopywriting
+    Copywriting / caption localization (Gemini). Translates "Source Text" into
+    "Target Language" while preserving humor, sarcasm, and meme energy — localization
+    over literal translation; platform-aware tone (e.g. 小红书 vs X/Twitter); consistency
+    with visual style hints from cartoon_plan / anchor_plan when provided.
+    Optional: pass project_id to store last result under context_plan.json
+    (last_copywriting_translation).
+
+SHARED PROJECT LAYOUT
+---------------------
+Each run uses projects/project_<timestamp>/ with shared JSON:
+  user_profile.json, context_plan.json, trend_context.json
+plus tab-specific outputs as listed above.
+
+API KEY
+-------
+The Gemini API key is loaded from environment variables GEMINI_API_KEY or
+GOOGLE_API_KEY, typically set via a .env file in the repository root (see README).
+
+================================================================================
+END OF SPECIFICATION
+================================================================================

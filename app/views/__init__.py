@@ -1,1 +1,1 @@
-from . import clients, examples, fonts, images, shortcuts, templates
+from . import clients, examples, fonts, images, shortcuts, studio, templates

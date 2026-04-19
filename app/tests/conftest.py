@@ -2,6 +2,9 @@ import os
 import shutil
 from pathlib import Path
 
+# Keep BASE_URL / example URLs on :5000 in tests (see settings localhost PORT default).
+os.environ.setdefault("PORT", "5000")
+
 import log
 import pytest
 
