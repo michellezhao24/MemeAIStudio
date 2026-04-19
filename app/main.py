@@ -7,7 +7,7 @@ from sanic_ext import openapi
 
 from app import config, helpers, settings, utils
 
-app = Sanic(name="memegen")
+app = Sanic(name="meme_ai_studio")
 config.init(app)
 
 

@@ -40,7 +40,7 @@ def build_custom_meme_url(
 async def download_url_to_bytes(url: str) -> bytes:
     async with aiohttp.ClientSession(
         timeout=aiohttp.ClientTimeout(total=60),
-        headers={"User-Agent": "memegen-studio/1.0"},
+        headers={"User-Agent": "meme-ai-studio/1.0"},
     ) as session:
         async with session.get(url) as resp:
             if resp.status != 200:

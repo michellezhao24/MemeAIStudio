@@ -75,7 +75,7 @@ def init(app: Sanic):
     app.ext.openapi.add_security_scheme("ApiKeyAuth", type="apiKey", name="X-API-KEY")
     app.ext.openapi.secured("ApiKeyAuth")
     app.ext.openapi.describe(
-        "Memegen.link",
+        "Meme AI Studio",
         version=utils.meta.version(),
         description=dedent("""
         ## Quickstart

@@ -2,7 +2,7 @@
 
 name = "memegen"
 version = "11.2"
-description = "The free and open source API to generate memes."
+description = "Meme AI Studio — Gemini creative workflows on the open memegen meme API."
 authors = ["Jace Browning <support@maketested.com>"]
 license = "MIT"
 
